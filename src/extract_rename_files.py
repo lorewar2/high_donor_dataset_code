@@ -11,11 +11,37 @@ BAR_CODE_MIN_READ = 10_000 # Min number of reads corrosponding to cell
 SEED = 255
 DONOR_START = 0
 GSM_CODE = "GSM5899884"
+NUMBER_OF_DONORS = 100
 
 def main():
-    extract_code()
+    #extract_code()
+    extract_barcodes()
     return
 
+def extract_barcodes():
+    path = "set_2.tsv"
+    donor_barcode_dict = defaultdict(list)
+    cells_per_donor = int(20_000 / NUMBER_OF_DONORS)
+    # load the barcode file
+    with open(path, "r", encoding="utf-8") as f:
+        for line in f:
+            barcode = line.strip()
+            donor = barcode.split("-")[1]
+            if donor not in donor_barcode_dict:
+                donor_barcode_dict[donor] = []
+                if len(donor_barcode_dict.keys()) > NUMBER_OF_DONORS:
+                    break
+                else:
+                    donor_barcode_dict[donor].append(barcode)
+            else:
+                if len(donor_barcode_dict[donor]) < cells_per_donor:
+                    donor_barcode_dict[donor].append(barcode)
+    with open(str(NUMBER_OF_DONORS) + "_nodoublets_set_2.tsv", "w") as barcode_file:
+        for _, bar_codes in donor_barcode_dict.items():
+            for value in bar_codes:
+                barcode_file.write(f"{value}\n")
+    
+    # Get the cells for number of donors
 # extract code
 def extract_code():
     random.seed(SEED)
